@@ -90,7 +90,8 @@ static char * CommentInsertLiteral = NULL;  // Insert this comment (from command
 static int AutoRotate = FALSE;
 static int ClearRotation = FALSE;
 
-static int ShowFileDate = TRUE;     // Indicates to show file date (rurn off for testing)
+static int ShowFileInfo = TRUE;
+static int ShowFileDate = TRUE;
 
 
 //--------------------------------------------------------------------------
@@ -504,7 +505,7 @@ static void ProcessFile(const char * FileName)
         ShowConciseImageInfo();
     }else{
         if (!(DoModify) || ShowTags){
-            ShowImageInfo(ShowFileDate);
+            ShowImageInfo(ShowFileInfo, ShowFileDate);
 
             {
                 // if IPTC section is present, show it also.
@@ -852,7 +853,8 @@ static void Usage (void)
            "  -exifmap   Dump header bytes, annotate.  Pipe thru sort for better viewing\n"
            "  -se        Suppress error messages relating to corrupt exif header structure\n"
            "  -c         concise output\n"
-           "  -nofinfo   Don't show file info (name/size/date)\n"
+           "  -nofinfo   Hide file name, size and date\n"
+           "  -nofdate   Hide only the file date\n"
 
            "\nFILE MATCHING AND SELECTION:\n"
            "  -model model\n"
@@ -963,6 +965,9 @@ int main (int argc, char **argv)
             SuppressNonFatalErrors = TRUE;
         }else if (!strcmp(arg,"-c")){
             ShowConcise = TRUE;
+        }else if (!strcmp(arg,"-nofinfo")){
+            // Match this before -n[format] to avoid renaming the input.
+            ShowFileInfo = FALSE;
         }else if (!strcmp(arg,"-nofdate")){
             ShowFileDate = 0;
 

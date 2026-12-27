@@ -170,7 +170,7 @@ void FileTimeAsString(char * TimeStr);
 int Exif2tm(struct tm * timeptr, char * ExifTime);
 void Clear_EXIF();
 int process_EXIF (unsigned char * CharBuf, int length);
-void ShowImageInfo(int ShowFileInfo);
+void ShowImageInfo(int ShowFileInfo, int ShowFileDate);
 void ShowConciseImageInfo(void);
 const char * ClearOrientation(void);
 void PrintFormatNumber(void * ValuePtr, int Format, int ByteCount);

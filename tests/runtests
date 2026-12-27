@@ -7,6 +7,24 @@ rm -rf *.jpg *.png *.webp
 mkdir -p results-txt
 mkdir -p results-bin
 
+# File output switches must never be mistaken for -n[format].
+# Use a copy so that a regression cannot rename a fixture.
+(
+  set -eo pipefail
+  tmp=$(mktemp -d ./file-info.XXXXXX)
+  trap 'rm -f "$tmp"/*.jpg "$tmp"/{full,actual,expected}; rmdir "$tmp"' EXIT
+  cp normal-digicams/3dmsc.jpg "$tmp/photo.jpg"
+  "$jhead" "$tmp/photo.jpg" | tr -d '\r' > "$tmp/full"
+  grep -v '^File date ' "$tmp/full" > "$tmp/expected"
+  "$jhead" -nofdate "$tmp/photo.jpg" | tr -d '\r' > "$tmp/actual"
+  cmp "$tmp/expected" "$tmp/actual"
+  grep -v '^File ' "$tmp/full" > "$tmp/expected"
+  "$jhead" -nofinfo "$tmp/photo.jpg" | tr -d '\r' > "$tmp/actual"
+  cmp "$tmp/expected" "$tmp/actual"
+  cmp normal-digicams/3dmsc.jpg "$tmp/photo.jpg"
+)
+if [ $? -ne 0 ]; then exit 1; fi
+
 #test parsing of normal exif information.
 for file in normal-digicams/*.jpg; do
   "$jhead" -v -nofdate "$file" > results-txt/${file##*/}
